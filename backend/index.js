@@ -10,6 +10,7 @@ const config = require('./config'); // validates required environment variables 
 const pool = require('./db');
 const { userIdFromRequest } = require('./middleware/auth');
 const push = require('./utils/push');
+const webauthn = require('./utils/webauthn');
 
 const authRoutes = require('./routes/auth');
 const locationRoutes = require('./routes/location');
@@ -226,6 +227,7 @@ const server = app.listen(config.port, () => {
     push.ensureTables()
         .then(() => push.startScheduler())
         .catch((e) => console.error('Doorbell setup failed:', e.message));
+    webauthn.ensureTables().catch((e) => console.error('WebAuthn setup failed:', e.message));
     if (process.send) process.send('ready'); // PM2 wait_ready
 });
 server.keepAliveTimeout = 65 * 1000; // longer than typical proxy idle timeouts

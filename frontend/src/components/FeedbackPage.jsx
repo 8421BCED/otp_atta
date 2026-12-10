@@ -224,27 +224,15 @@ export const FeedbackPage = ({ currentUser, deviceInfo, onBackToHome }) => {
                         )}
 
                         {/* Category & Priority Row */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 800, color: '#1D2B3C', marginBottom: '6px' }}>
+                                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 800, color: 'var(--ink)', marginBottom: '6px' }}>
                                     Feedback Category *
                                 </label>
                                 <select
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
-                                    style={{
-                                        width: '100%',
-                                        height: '44px',
-                                        padding: '0 14px',
-                                        borderRadius: '12px',
-                                        border: '1.5px solid #CBDCEB',
-                                        background: '#E6F1FA',
-                                        fontSize: '0.86rem',
-                                        fontWeight: 650,
-                                        color: '#1D2B3C',
-                                        outline: 'none',
-                                        fontFamily: 'inherit'
-                                    }}
+                                    className="ui-select"
                                 >
                                     <option value="Bug / Technical Issue">Bug / Technical Issue</option>
                                     <option value="Classroom OTP Verification">Classroom OTP Verification</option>
@@ -256,10 +244,10 @@ export const FeedbackPage = ({ currentUser, deviceInfo, onBackToHome }) => {
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 800, color: '#1D2B3C', marginBottom: '6px' }}>
+                                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 800, color: 'var(--ink)', marginBottom: '6px' }}>
                                     Severity / Impact Level *
                                 </label>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(84px, 1fr))', gap: '8px' }}>
                                     {['Normal', 'High', 'Critical'].map((lvl) => (
                                         <button
                                             key={lvl}
@@ -269,10 +257,10 @@ export const FeedbackPage = ({ currentUser, deviceInfo, onBackToHome }) => {
                                                 height: '44px',
                                                 borderRadius: '12px',
                                                 border: priority === lvl 
-                                                    ? '2px solid #2E5F93' 
-                                                    : '1.5px solid #CBDCEB',
-                                                background: priority === lvl ? '#D3E5F5' : '#E6F1FA',
-                                                color: priority === lvl ? '#2E5F93' : '#526579',
+                                                    ? '2px solid var(--denim-500)' 
+                                                    : '1px solid var(--line)',
+                                                background: priority === lvl ? 'var(--denim-500)' : 'var(--surface-sunken)',
+                                                color: priority === lvl ? '#fff' : 'var(--ink-2)',
                                                 fontWeight: 800,
                                                 fontSize: '0.82rem',
                                                 cursor: 'pointer',

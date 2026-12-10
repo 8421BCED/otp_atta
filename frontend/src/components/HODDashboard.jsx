@@ -328,7 +328,13 @@ export const HODDashboard = ({ currentUser, hierarchy, currentPeriodInfo, sectio
                                                         : <span className="ui-chip ui-chip--danger"><Lock size={13} />{lock.lockType}</span>)
                                                     : <span className="ui-chip ui-chip--neutral">Normal</span>}
                                             </td>
-                                            <td>{st.device_name ? <span className="ui-chip"><Smartphone size={13} />{st.device_name}</span> : <span className="u-faint">None</span>}</td>
+                                            <td>
+                                                <div className="u-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                                                    {st.device_name ? <span className="ui-chip"><Smartphone size={13} />{st.device_name}</span> : <span className="u-faint">None</span>}
+                                                    {st.biometric_status === 'registered' && <span className="ui-chip ui-chip--present">Biometric</span>}
+                                                    {st.biometric_status === 'no_biometric' && <span className="ui-chip ui-chip--warn">No biometric</span>}
+                                                </div>
+                                            </td>
                                             <td>
                                                 <div className="u-row" style={{ gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                                                     {lock && !lock.isHodUnlocked && <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={() => unlockDay(st)}><Unlock size={15} />Unlock day</button>}

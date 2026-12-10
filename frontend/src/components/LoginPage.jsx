@@ -166,7 +166,11 @@ export const LoginPage = ({ onLoginSuccess, currentRoute = 'student', onNavigate
                     </div>
 
                     <h2>Sign in</h2>
-                    <p className="lead">Choose your portal, then continue with your college Google account.</p>
+                    <p className="lead">
+                        {passwordLogin
+                            ? 'Choose your portal, then sign in with your email or college Google account.'
+                            : 'Choose your portal, then continue with your college Google account.'}
+                    </p>
 
                     <div className="ui-segmented" role="tablist" aria-label="Portal">
                         {Object.entries(ROLES).map(([key, info]) => (

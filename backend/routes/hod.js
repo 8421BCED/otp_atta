@@ -70,7 +70,7 @@ router.get('/students', authorizeRoles('hod', 'staff', 'principal'), async (req,
         const today = todayIst();
 
         const [students] = await pool.query(
-            `SELECT u.id, u.name, u.email, u.roll_number, u.department, u.year_of_study,
+            `SELECT u.id, u.name, u.email, u.roll_number, u.department, u.year_of_study, u.biometric_status,
                     dl.device_name, dl.is_locked, dl.locked_at,
                     (SELECT r.room_number FROM student_movements sm JOIN rooms r ON sm.to_room_id = r.id
                      WHERE sm.student_id = u.id AND sm.date = ? ORDER BY sm.timestamp DESC LIMIT 1) as current_room,
@@ -100,6 +100,8 @@ router.post('/reset-device-lock', authorizeRoles('hod', 'principal'), async (req
         if (scope.error) return res.status(scope.status).json({ error: scope.error });
 
         await pool.query('DELETE FROM device_locks WHERE user_id = ?', [studentId]);
+        await pool.query('DELETE FROM webauthn_credentials WHERE user_id = ?', [studentId]);
+        await pool.query("UPDATE users SET biometric_status = 'unknown' WHERE id = ?", [studentId]);
         console.log(`AUDIT device reset: student ${studentId} by ${req.user.role} ${req.user.id}`);
 
         return res.json({

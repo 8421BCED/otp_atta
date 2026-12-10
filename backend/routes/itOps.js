@@ -4,6 +4,7 @@ const pool = require('../db');
 const { verifyItOps, checkPassphrase, signItOpsToken } = require('../middleware/itops');
 const { invalidateAccount } = require('../middleware/auth');
 const { collegeDomain } = require('../config');
+const { extractCollegeIdentity } = require('../utils/identity');
 
 const router = express.Router();
 
@@ -87,7 +88,7 @@ router.get('/users', verifyItOps, async (req, res) => {
 // 4. Create user
 router.post('/users', verifyItOps, async (req, res) => {
     try {
-        const { name, email, role = 'staff', department = 'IT', designation = '', phone = '' } = req.body || {};
+        const { name, email, role = 'staff', department, designation = '', phone = '', roll_number = '', year_of_study = null } = req.body || {};
         if (!name || !email) return res.status(400).json({ error: 'Name and email are required' });
         if (!ROLES.includes(role)) return res.status(400).json({ error: `Role must be one of: ${ROLES.join(', ')}` });
 
@@ -98,17 +99,22 @@ router.post('/users', verifyItOps, async (req, res) => {
         const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [cleanEmail]);
         if (existing.length > 0) return res.status(409).json({ error: `A user with email ${cleanEmail} already exists.` });
 
+        const detected = extractCollegeIdentity({ email: cleanEmail, name, rollNumber: roll_number });
+        const finalDept = (department && department !== 'IT') ? department : (detected.department || department || 'IT');
+        const finalYear = year_of_study || detected.yearOfStudy || null;
+        const finalRoll = String(roll_number || detected.rollNumber || '').trim() || null;
+
         // No password is created. People sign in with Google, so there is nothing to leak or reset.
         const [result] = await pool.query(
-            `INSERT INTO users (name, email, password_hash, role, department, designation, phone, is_active)
-             VALUES (?, ?, 'GOOGLE_SSO', ?, ?, ?, ?, 1)`,
-            [String(name).trim(), cleanEmail, role, department, String(designation).trim(), String(phone).trim()]
+            `INSERT INTO users (name, email, password_hash, role, department, designation, phone, roll_number, year_of_study, is_active)
+             VALUES (?, ?, 'GOOGLE_SSO', ?, ?, ?, ?, ?, ?, 1)`,
+            [String(name).trim(), cleanEmail, role, finalDept, String(designation).trim(), String(phone).trim(), finalRoll, finalYear]
         );
 
         return res.json({
             success: true,
             message: `${name} can now sign in with ${cleanEmail}.`,
-            user: { id: result.insertId, name: String(name).trim(), email: cleanEmail, role, department, designation: String(designation).trim(), is_active: 1 }
+            user: { id: result.insertId, name: String(name).trim(), email: cleanEmail, role, department: finalDept, designation: String(designation).trim(), roll_number: finalRoll, year_of_study: finalYear, is_active: 1 }
         });
     } catch (err) {
         console.error('Error creating user in it-ops:', err);

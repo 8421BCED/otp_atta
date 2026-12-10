@@ -202,10 +202,10 @@ export const StaffMovementModal = ({ isOpen, onClose, staffId }) => {
 
                         {/* View Tab 1: Today & Yesterday Timeline */}
                         {viewTab === 'timeline' && (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
                                 
                                 {/* Today Timeline */}
-                                <div className="fx-card" style={{ background: '#E6F1FA', padding: '16px' }}>
+                                <div className="fx-card" style={{ background: 'var(--panel)', padding: '16px' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                                         <div style={{ fontWeight: 800, color: 'var(--dark-blue)', fontSize: '0.90rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                             <Clock size={16} color="var(--blue)" />
@@ -315,16 +315,16 @@ export const StaffMovementModal = ({ isOpen, onClose, staffId }) => {
                                 </div>
 
                                 {/* Day Headers */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', textAlign: 'center', marginBottom: '6px' }}>
+                                <div className="aero-calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', textAlign: 'center', marginBottom: '6px' }}>
                                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => (
-                                        <div key={i} style={{ fontSize: '0.70rem', fontWeight: 800, color: i === 0 || i === 6 ? '#C25B56' : 'var(--text-sub)', textTransform: 'uppercase' }}>
+                                        <div key={i} style={{ fontSize: '0.70rem', fontWeight: 800, color: i === 0 || i === 6 ? 'var(--danger)' : 'var(--text-sub)', textTransform: 'uppercase' }}>
                                             {d}
                                         </div>
                                     ))}
                                 </div>
 
                                 {/* Calendar Days (Oct 1 2026 starts on Thursday = index 4) */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' }}>
+                                <div className="aero-calendar-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' }}>
                                     {/* Empty cells before Thu */}
                                     {[0, 1, 2, 3].map(e => (
                                         <div key={`empty-${e}`} style={{ minHeight: '60px', opacity: 0.2 }} />

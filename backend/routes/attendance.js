@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
@@ -8,6 +8,7 @@ const { ruleTime, todayIst, yesterdayIst, addMinutes, allowTimeSimulation } = re
 const { sameGroup } = require('../utils/departments');
 const { getSchedule, getOffDay, getStudentDayState, MORNING_CUTOFF, LUNCH_CUTOFF } = require('../utils/rules');
 const { notifyAttendanceOpened } = require('../utils/push');
+const webauthn = require('../utils/webauthn');
 
 const router = express.Router();
 
@@ -261,6 +262,28 @@ router.post('/submit-otp', authenticate, authorizeRoles('student'), otpAttemptLi
                     message: lock
                         ? `This account is registered to "${lock.device_name}". Attendance can only be submitted from that device.`
                         : 'This device is not registered. Sign out and sign in again.'
+                });
+            }
+        }
+
+        // A2. Biometric passkey: if this account has a registered passkey, require a fresh assertion.
+        // Older devices without platform biometrics fall back to the device_locks check above.
+        const [creds] = await pool.query('SELECT id FROM webauthn_credentials WHERE user_id = ? LIMIT 1', [studentId]);
+        if (creds.length > 0) {
+            if (!req.body.webauthnAssertion) {
+                return res.status(403).json({
+                    code: 'BIOMETRIC_REQUIRED',
+                    error: 'Biometric verification required',
+                    message: 'Confirm with your fingerprint, FaceID, or screen lock to submit attendance.'
+                });
+            }
+            try {
+                await webauthn.verifyAssertion({ userId: studentId, assertion: req.body.webauthnAssertion, req });
+            } catch (bioErr) {
+                return res.status(403).json({
+                    code: 'BIOMETRIC_FAILED',
+                    error: 'Biometric verification failed',
+                    message: bioErr.message || 'Biometric check failed. Please try again.'
                 });
             }
         }

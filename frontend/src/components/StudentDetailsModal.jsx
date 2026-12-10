@@ -68,7 +68,7 @@ export const StudentDetailsModal = ({ isOpen, onClose, studentId }) => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '10px 0' }}>
                         
                         {/* Summary Ribbon: Current Location, Yesterday Location, Overall % */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '10px' }}>
                             {/* Current Location Right Now */}
                             <div className="list-row-item" style={{ background: 'var(--light-blue)', border: '1px solid var(--border-card)', borderRadius: '10px', padding: '12px 14px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: 'var(--blue)', fontWeight: 800 }}>

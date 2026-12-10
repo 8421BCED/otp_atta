@@ -8,6 +8,7 @@ client_secret*.json
 *firebase-adminsdk*.json
 *.sql
 *.zip
+Competency-Canery/
 backend/models/*.onnx
 backend/uploads/*
 !backend/uploads/.gitkeep

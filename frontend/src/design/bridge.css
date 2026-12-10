@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Legacy bridge
    Maps the old class names onto the new design language so screens that have
    not been rebuilt yet look consistent. Delete a block here once the screen
@@ -11,11 +11,11 @@
 /* ---------- Cards ---------- */
 .fx-card, .fa-glass-card, .aero-modal-card {
   background: var(--surface-raised);
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-raised);
 }
-.fx-card:hover, .fa-glass-card:hover { box-shadow: var(--sh-raised); border-color: transparent; }
+.fx-card:hover, .fa-glass-card:hover { box-shadow: var(--sh-raised); border-color: var(--frost-400); }
 .aero-modal-card {
   border-radius: var(--r-xl);
   box-shadow: 0 30px 70px rgba(29, 43, 60, .28), var(--sh-raised);
@@ -25,13 +25,13 @@
 
 /* ---------- Buttons ---------- */
 .duo-btn, .fx-btn-outline, .aero-glass-btn, .aero-mini-pill-btn, .fx-btn-danger {
-  border: 0; background: var(--surface-raised); color: var(--ink);
-  border-radius: var(--r-md); box-shadow: var(--sh-raised-sm);
+  border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink);
+  border-radius: var(--r-md); box-shadow: var(--sh-raised-xs);
   font-weight: 700; letter-spacing: 0; transform: none;
-  transition: box-shadow .16s ease, transform .16s ease, background .16s ease;
+  transition: background-color .15s ease, border-color .15s ease;
 }
 .duo-btn:hover, .fx-btn-outline:hover, .aero-glass-btn:hover, .aero-mini-pill-btn:hover {
-  background: var(--surface-raised); color: var(--ink); transform: translateY(-1px);
+  background: var(--muted); color: var(--ink); border-color: var(--frost-400);
 }
 .duo-btn:active, .fx-btn-outline:active, .aero-glass-btn:active, .aero-mini-pill-btn:active, .fx-btn-primary:active, .aero-gloss-btn:active {
   transform: none; box-shadow: var(--sh-inset-sm);
@@ -41,19 +41,19 @@
 .duo-btn.xs, .aero-mini-pill-btn { border-radius: 10px; }
 
 .duo-btn-blue, .aero-gloss-btn, .fx-btn-primary, .aero-glass-btn.primary {
-  color: #fff; border: 0;
-  background: linear-gradient(160deg, #6AA6E0 0%, var(--denim-500) 100%);
-  box-shadow: 5px 5px 13px rgba(63, 127, 196, .38), -4px -4px 10px var(--shadow-light);
+  color: #fff; border: 1px solid var(--denim-500);
+  background: var(--denim-500);
+  box-shadow: 0 1px 3px rgba(35, 48, 92, 0.25);
   border-radius: var(--r-md);
 }
 .duo-btn-blue:hover, .aero-gloss-btn:hover, .fx-btn-primary:hover, .aero-glass-btn.primary:hover {
-  background: linear-gradient(160deg, #6AA6E0 0%, var(--denim-500) 100%); color: #fff; transform: translateY(-1px);
+  background: var(--denim-700); border-color: var(--denim-700); color: #fff;
 }
-.duo-btn-blue:active, .aero-gloss-btn:active, .fx-btn-primary:active { box-shadow: inset 3px 3px 8px rgba(35, 74, 116, .45); }
+.duo-btn-blue:active, .aero-gloss-btn:active, .fx-btn-primary:active { background: var(--denim-700); }
 .aero-gloss-btn:disabled, .duo-btn:disabled, .fx-btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
-.duo-btn-green { background: var(--pistachio-400); color: #2E3410; border: 0; box-shadow: 4px 4px 11px rgba(127, 139, 38, .32), -3px -3px 9px var(--shadow-light); }
-.duo-btn-green:hover { background: var(--pistachio-400); color: #2E3410; }
+.duo-btn-green { background: var(--pistachio-400); color: #fff; border: 1px solid var(--pistachio-400); }
+.duo-btn-green:hover { background: var(--pistachio-700); color: #fff; }
 .duo-btn-red, .fx-btn-danger { background: var(--danger-bg); color: var(--danger-ink); border: 0; box-shadow: var(--sh-raised-xs); }
 .duo-btn-red:hover, .fx-btn-danger:hover { background: var(--danger-bg); color: var(--danger-ink); }
 .duo-btn-slate { background: var(--surface-raised); color: var(--ink); }
@@ -67,12 +67,12 @@
 /* ---------- Inputs ---------- */
 .fx-select, .portal-input, .portal-select-inline,
 .form-field input, .form-field select, .form-field textarea {
-  border: 0; border-radius: var(--r-md); background: var(--surface-sunken);
-  box-shadow: var(--sh-inset-sm); color: var(--ink); font-weight: 600;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken);
+  color: var(--ink); font-weight: 600;
 }
 .fx-select:focus, .portal-input:focus, .portal-select-inline:focus,
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
-  outline: none; box-shadow: var(--sh-inset-sm), 0 0 0 2px var(--denim-300);
+  outline: none; border-color: var(--live-teal); background: var(--surface-raised);
 }
 .fx-select, .portal-select-inline { min-height: 42px; padding: 0 14px; }
 .portal-input { height: 46px; padding: 0 16px; }
@@ -115,7 +115,7 @@
 .login-endpoint-tab.active { background: var(--surface-raised); color: var(--denim-600); box-shadow: var(--sh-raised-xs); }
 
 /* ---------- Tables ---------- */
-.fx-table-container { border: 0; border-radius: var(--r-md); background: var(--surface-sunken); box-shadow: var(--sh-inset-sm); }
+.fx-table-container { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 .fx-table th { background: transparent; color: var(--ink-3); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; border-bottom: 0; }
 .fx-table td { border-top: 1px solid var(--line); }
 .fx-table tbody tr:hover td { background: rgba(255, 255, 255, .45); }
@@ -134,17 +134,28 @@
 .alert-box-warning { background: var(--warn-bg); color: var(--warn-ink); }
 
 .portal-submit-btn {
-  border: 0; color: #fff; border-radius: var(--r-md);
-  background: linear-gradient(160deg, #6AA6E0 0%, var(--denim-500) 100%);
-  box-shadow: 5px 5px 13px rgba(63, 127, 196, .38), -4px -4px 10px var(--shadow-light);
+  border: 1px solid var(--denim-500); color: #fff; border-radius: var(--r-md);
+  background: var(--denim-500);
+  box-shadow: 0 1px 3px rgba(35, 48, 92, 0.25);
 }
-.portal-submit-btn:hover { background: linear-gradient(160deg, #6AA6E0 0%, var(--denim-500) 100%); }
-.portal-back-btn { border: 0; border-radius: 13px; background: var(--surface-raised); box-shadow: var(--sh-raised-xs); color: var(--ink-2); }
+.portal-submit-btn:hover { background: var(--denim-700); border-color: var(--denim-700); }
+.portal-back-btn { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); color: var(--ink-2); }
 
 /* ---------- Lists / tiles ---------- */
 .list-row-item, .aero-option-tile, .compact-tile {
-  border: 0; border-radius: var(--r-md); background: var(--surface-raised); box-shadow: var(--sh-raised-xs);
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-raised); box-shadow: var(--sh-raised-xs);
 }
-.aero-option-tile:hover, .compact-tile:hover { box-shadow: var(--sh-raised-sm); transform: translateY(-1px); }
-.aero-option-tile.selected, .aero-option-tile.active { box-shadow: var(--sh-inset-sm); background: var(--surface-sunken); }
+.aero-option-tile:hover, .compact-tile:hover { border-color: var(--frost-400); background: var(--panel); }
+.aero-option-tile.selected, .aero-option-tile.active { border-color: var(--denim-500); background: var(--panel); }
+
+/* ---------- Mobile responsive safety for legacy grids ---------- */
+@media (max-width: 959px) {
+  .attendance-desktop-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 639px) {
+  .stats-ribbon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .aero-calendar-weekdays, .aero-calendar-grid { gap: 4px !important; }
+  .calendar-day-cell { min-height: 42px !important; padding: 3px !important; font-size: .78rem !important; }
+  .list-row-item { flex-wrap: wrap; gap: 8px; }
+}
 

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     Users, RefreshCw, Radio, DoorOpen, Camera, ShieldCheck, ShieldAlert, Building2, Search,
     FileText, AlertTriangle, ChevronRight, Eye
@@ -278,7 +278,7 @@ export const StaffDashboard = ({ currentUser, hierarchy, currentPeriodInfo, sect
             <section className="ui-card">
                 <SectionHead icon={Building2} title="Rooms in use" sub={`Department ${currentUser?.department || ''}, tap a room to see who is in it`} />
                 {activeRooms.length > 0 ? (
-                    <div className="pick-list" style={{ maxHeight: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+                    <div className="pick-list" style={{ maxHeight: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))' }}>
                         {activeRooms.map((r) => (
                             <button key={r.room_id} type="button" className="pick-item" onClick={() => setInspectedRoom(r)}>
                                 <IconTile icon={DoorOpen} size={40} />

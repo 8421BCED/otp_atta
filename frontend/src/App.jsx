@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { WifiOff, Building2, CalendarDays, CalendarOff, CalendarPlus, ClipboardCheck, FileText, LayoutDashboard, MapPin, MessageSquare, Radio, Users } from 'lucide-react';
 import { AppShell } from './components/AppShell';
 import { LoginPage } from './components/LoginPage';
@@ -122,6 +122,18 @@ export function App() {
     const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
     const [serverErrorState, setServerErrorState] = useState(null);
     const [currentRoute, setCurrentRoute] = useState(() => getRoleFromPath() || 'student');
+
+    useEffect(() => {
+        const blockClipboard = (e) => { e.preventDefault(); };
+        document.addEventListener('copy', blockClipboard);
+        document.addEventListener('cut', blockClipboard);
+        document.addEventListener('paste', blockClipboard);
+        return () => {
+            document.removeEventListener('copy', blockClipboard);
+            document.removeEventListener('cut', blockClipboard);
+            document.removeEventListener('paste', blockClipboard);
+        };
+    }, []);
 
     useEffect(() => {
         const on = () => setIsOnline(true);

@@ -48,7 +48,7 @@
 html, body {
   width: 100%;
   min-height: 100vh;
-  background-color: #E6F1FA !important;
+  background-color: #F6F3EF !important;
   color: var(--text-pure);
   font-family: var(--font-main);
   -webkit-font-smoothing: antialiased;
@@ -62,7 +62,7 @@ html, body {
 #root {
   width: 100%;
   min-height: 100vh;
-  background-color: #E6F1FA;
+  background-color: #F6F3EF;
 }
 
 /* Prevent double-tap to zoom on inputs and buttons on iOS */
@@ -82,7 +82,7 @@ input, select, textarea, button, a {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #E6F1FA;
+  background-color: #F6F3EF;
 }
 
 /* ==========================================================================
@@ -3926,7 +3926,7 @@ input, select, textarea, button, a {
 
 @media (max-width: 640px) {
   body {
-    background-color: #E6F1FA !important;
+    background-color: #F6F3EF !important;
   }
 
   .fa-glass-card {

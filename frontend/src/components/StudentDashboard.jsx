@@ -1,10 +1,11 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MapPin, CheckCircle2, AlertCircle, Navigation, Lock, Trophy, RotateCw, ChevronRight, FileText, CalendarOff, PartyPopper } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { MapPin, CheckCircle2, AlertCircle, Navigation, Lock, Trophy, RotateCw, ChevronRight, FileText, CalendarOff, PartyPopper, Fingerprint, ShieldCheck } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PeriodCountdownWheel } from './PeriodCountdownWheel';
 import { RoomSelectionModal } from './RoomSelectionModal';
 import { usePolling } from '../hooks';
 import { useClock } from '../clock';
+import { isPlatformBiometricAvailable, registerPlatformPasskey, getPasskeyAssertionIfRequired } from '../utils/webauthn';
 
 const greeting = () => {
     const hour = Number(
@@ -35,10 +36,13 @@ const OtpField = ({ value, onChange, autoFocus, label }) => {
                 type="tel"
                 inputMode="numeric"
                 pattern="[0-9]*"
-                autoComplete="one-time-code"
+                autoComplete="off"
                 maxLength={6}
                 aria-label={label}
                 value={value}
+                onCopy={(e) => e.preventDefault()}
+                onCut={(e) => e.preventDefault()}
+                onPaste={(e) => e.preventDefault()}
                 onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
             />
         </div>
@@ -70,6 +74,42 @@ export const StudentDashboard = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [statusMessage, setStatusMessage] = useState(null);
     const [errorMessage, setErrorMessage] = useState(null);
+    const [bioState, setBioState] = useState({ checked: false, available: false, registered: false, busy: false });
+
+    useEffect(() => {
+        let alive = true;
+        (async () => {
+            try {
+                const [avail, res] = await Promise.all([
+                    isPlatformBiometricAvailable(),
+                    fetch('/api/auth/webauthn/status').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+                ]);
+                if (!alive) return;
+                const registered = !!res?.registered;
+                if (!avail && res && !registered && res.biometricStatus !== 'no_biometric') {
+                    fetch('/api/auth/webauthn/no-biometric', { method: 'POST' }).catch(() => {});
+                }
+                setBioState({ checked: true, available: avail, registered, busy: false });
+            } catch (e) {
+                if (alive) setBioState({ checked: true, available: false, registered: false, busy: false });
+            }
+        })();
+        return () => { alive = false; };
+    }, []);
+
+    const handleEnableBiometric = async () => {
+        setErrorMessage(null);
+        setBioState((s) => ({ ...s, busy: true }));
+        try {
+            await registerPlatformPasskey();
+            setBioState((s) => ({ ...s, registered: true, busy: false }));
+            setStatusMessage('Device biometric lock enabled for attendance.');
+            setTimeout(() => setStatusMessage(null), 4000);
+        } catch (err) {
+            setBioState((s) => ({ ...s, busy: false }));
+            setErrorMessage(err.message || 'Could not enable biometric lock.');
+        }
+    };
 
     const [timeline, setTimeline] = useState([]);
     const [totalPresent, setTotalPresent] = useState(0);
@@ -203,13 +243,18 @@ export const StudentDashboard = ({
 
         setIsSubmitting(true);
         try {
+            let webauthnAssertion = null;
+            if (bioState.registered) {
+                webauthnAssertion = await getPasskeyAssertionIfRequired();
+            }
             const res = await fetch('/api/attendance/submit-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     roomId: selectedRoom,
                     otpCode: otpInput.trim(),
-                    currentTime: simulatedTime || null
+                    currentTime: simulatedTime || null,
+                    webauthnAssertion
                 })
             });
             const data = await res.json();
@@ -251,6 +296,25 @@ export const StudentDashboard = ({
             setIsSubmitting(false);
         }
     };
+
+    useEffect(() => {
+        const clearOnLeave = () => {
+            if (document.hidden || !document.hasFocus()) {
+                setOtpInput((prev) => {
+                    if (prev) {
+                        setErrorMessage('Code cleared because you switched away. Re-enter the live code.');
+                    }
+                    return '';
+                });
+            }
+        };
+        document.addEventListener('visibilitychange', clearOnLeave);
+        window.addEventListener('blur', clearOnLeave);
+        return () => {
+            document.removeEventListener('visibilitychange', clearOnLeave);
+            window.removeEventListener('blur', clearOnLeave);
+        };
+    }, []);
 
     const firstName = (currentUser?.name || 'there').trim().split(/\s+/)[0];
     const roomLabel = activeRoomObj?.room_number || markedRoomNumber || selectedRoom;
@@ -510,6 +574,35 @@ export const StudentDashboard = ({
                         <div className="u-grow"><div className="pick-name">Leave and On-Duty</div><div className="pick-sub">Apply or track an application</div></div>
                         <ChevronRight size={18} color="var(--ink-3)" />
                     </button>
+
+                    {bioState.checked && (
+                        <section className="ui-card ui-card--sm">
+                            <div className="u-row u-between" style={{ gap: 10 }}>
+                                <div className="u-row" style={{ gap: 10 }}>
+                                    <span className={`icon-tile ${bioState.registered ? 'icon-tile--pistachio' : 'icon-tile--denim'}`} style={{ width: 38, height: 38, borderRadius: 12 }}>
+                                        {bioState.registered ? <ShieldCheck size={18} /> : <Fingerprint size={18} />}
+                                    </span>
+                                    <div>
+                                        <div style={{ fontWeight: 800, fontSize: '.88rem' }}>
+                                            {bioState.registered ? 'Biometric Lock Active' : (bioState.available ? 'Fingerprint / FaceID Lock' : 'Device Lock Fallback')}
+                                        </div>
+                                        <div className="u-small u-muted">
+                                            {bioState.registered
+                                                ? 'Verified with device passkey on OTP submit'
+                                                : (bioState.available
+                                                    ? 'Uses Fingerprint, FaceID, or screen PIN'
+                                                    : 'No biometric sensor — using device lock')}
+                                        </div>
+                                    </div>
+                                </div>
+                                {bioState.available && !bioState.registered && (
+                                    <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" disabled={bioState.busy} onClick={handleEnableBiometric}>
+                                        {bioState.busy ? 'Setting up…' : 'Enable'}
+                                    </button>
+                                )}
+                            </div>
+                        </section>
+                    )}
                 </aside>
             </div>
             <RoomSelectionModal
